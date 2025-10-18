@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Merchant Dashboard{% endblock %}
+
+{% block content %}
+    <h2>Merchant Dashboard</h2>
+    <p class="lead">Welcome, {{ user.merchant_profile.company_name }}</p>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Create New Auction Listing</h3>
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        {{ listing_form|crispy }}
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Create Auction</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="mb-0">Your Auction Listings</h3>
+                </div>
+                <ul class="list-group list-group-flush">
+    {% for listing in my_listings %}
+        <li class="list-group-item">
+            <a href="{% url 'auction_detail' listing.id %}" class="fw-bold">
+                {{ listing.catch.weight_kg }}kg of {{ listing.catch.fish_type }}
+            </a>
+
+            <p class="mb-0">
+                Status: <span class="badge bg-info">{{ listing.get_status_display }}</span>
+                Current Price: <span class="fw-bold text-success">${{ listing.current_price }}</span>
+            </p>
+
+            <small class="text-muted">Ends: {{ listing.end_time }}</small>
+
+            {% if listing.status != 'SOLD' %}
+            <form action="{% url 'delete_auction' listing.pk %}" method="POST" class="d-inline float-end">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm" 
+                        onclick="return confirm('Are you sure you want to delete this auction? This cannot be undone.')">
+                    Delete
+                </button>
+            </form>
+            {% endif %}
+            </li>
+    {% empty %}
+        <li class="list-group-item">You have not created any auction listings yet.</li>
+    {% endfor %}
+</ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

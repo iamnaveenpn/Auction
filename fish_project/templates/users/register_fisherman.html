@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register as Fisherman{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title text-center">Register as a Fisherman</h2>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    
+                    <fieldset class="mb-3">
+                        <legend class="h5">Account Details</legend>
+                        {{ user_form|crispy }}
+                    </fieldset>
+                    
+                    <fieldset class="mb-3">
+                        <legend class="h5">Fisherman Profile</legend>
+                        {{ profile_form|crispy }}
+                    </fieldset>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

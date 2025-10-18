@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Active Auctions{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Active Auctions</h1>
+
+    <div class="row">
+        {% for listing in active_listings %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if listing.catch.image %}
+                        <img src="{{ listing.catch.image.url }}" class="card-img-top" alt="{{ listing.catch.fish_type }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white text-center d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <span>No Image Available</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h4 class="card-title">{{ listing.catch.weight_kg }}kg of {{ listing.catch.fish_type }}</h4>
+                        <p class="card-text text-muted">
+                            <i class="bi bi-geo-alt-fill"></i> {{ listing.catch.location }}
+                        </p>
+                        <h5 class="text-success">Current Price: ${{ listing.current_price }}</h5>
+                        <p class="card-text">
+                            <small class="text-danger">
+                                <i class="bi bi-clock-history"></i> Ends in: {{ listing.end_time|timeuntil }}
+                            </small>
+                        </p>
+                        <a href="{% url 'auction_detail' listing.id %}" class="btn btn-primary w-100">View & Bid</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    There are no active auctions at this time. Please check back later!
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

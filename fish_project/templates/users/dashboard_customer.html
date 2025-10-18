@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+    <h2>Customer Dashboard</h2>
+    <p class="lead">Welcome, {{ user.username }}</p>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="mb-0">Auctions You've Won</h3>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for listing in my_won_auctions %}
+                        <li class="list-group-item">
+                            <a href="{% url 'auction_detail' listing.id %}" class="fw-bold">
+                                {{ listing.catch.weight_kg }}kg of {{ listing.catch.fish_type }}
+                            </a>
+                            <p class="mb-0">
+                                Final Price: <span class="fw-bold text-success">${{ listing.current_price }}</span>
+                            </p>
+                            <span class="badge bg-warning text-dark">Payment Pending</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">You have not won any auctions yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="mb-0">Your Recent Bids</h3>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for bid in my_bids|slice:":10" %} <li class="list-group-item">
+                            <span class="fw-bold h5">${{ bid.amount }}</span>
+                            on <a href="{% url 'auction_detail' bid.listing.id %}">{{ bid.listing.catch.fish_type }}</a>
+                            <small class="text-muted d-block">{{ bid.timestamp|timesince }} ago</small>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">You have not placed any bids yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Auction: {{ listing.catch.fish_type }}{% endblock %}
+
+{% block content %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    {% if listing.catch.image %}
+                        <img src="{{ listing.catch.image.url }}" alt="{{ listing.catch.fish_type }}" class="img-fluid rounded">
+                    {% else %}
+                        <div class="bg-secondary text-white text-center d-flex align-items-center justify-content-center rounded" style="min-height: 400px;">
+                            <h3 class="p-3">No Image Available</h3>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <h1 class="h2">{{ listing.catch.weight_kg }}kg of {{ listing.catch.fish_type }}</h1>
+                    <p class="lead text-muted">Sold by: {{ listing.merchant.company_name }}</p>
+                    
+                    <div class="alert alert-success">
+                        <h3 class="alert-heading h4">Current Price: ${{ listing.current_price }}</h3>
+                        <p class="mb-0">Starting Bid: ${{ listing.start_price }}</p>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <i class="bi bi-clock-history"></i> <strong>Auction ends:</strong> {{ listing.end_time|timeuntil }} (at {{ listing.end_time }})
+                    </div>
+                    
+                    <p><strong>Description:</strong> {{ listing.catch.description|linebreaks }}</p>
+                    <p><strong>Location:</strong> <i class="bi bi-geo-alt-fill"></i> {{ listing.catch.location }}</p>
+                    <p><strong>Caught on:</strong> {{ listing.catch.caught_on|date:"F d, Y" }}</p>
+                    
+                    <hr>
+
+                    {% if user.is_authenticated and user.customer_profile %}
+                        <form method="POST" novalidate>
+                            {% csrf_token %}
+                            <h4 class="mb-3">Place Your Bid</h4>
+                            
+                            {{ bid_form|crispy }}
+                            
+                            <small class="form-text text-muted">
+                                Enter a value greater than ${{ listing.current_price }}.
+                            </small>
+                            <div class="d-grid mt-3">
+                                <button type="submit" class="btn btn-lg btn-success">Place Bid</button>
+                            </div>
+                        </form>
+                    {% elif user.is_authenticated %}
+                        <div class="alert alert-warning">
+                            <strong>Note:</strong> Only registered Customers can place bids.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <strong><a href="{% url 'login' %}?next={{ request.path }}">Login as a Customer</a> to place a bid.</strong>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h3 class="mb-0">Bid History</h3>
+        </div>
+        <ul class="list-group list-group-flush">
+            {% for bid in listing.bids.all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="h5">${{ bid.amount }}</strong>
+                        <span class="text-muted">by {{ bid.bidder.user.username }}</span>
+                    </div>
+                    <small>{{ bid.timestamp|timesince }} ago</small>
+                </li>
+            {% empty %}
+                <li class="list-group-item">No bids yet. Be the first!</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

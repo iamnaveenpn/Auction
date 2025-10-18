@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Fisherman Dashboard{% endblock %}
+
+{% block content %}
+    <h2>Welcome, {{ user.username }} ({{ user.fisherman_profile.boat_name }})</h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Add a New Catch</h3>
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {{ catch_form|crispy }}
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Add Catch</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="mb-0">Your Catch History</h3>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for catch in my_catches %}
+                        <li class="list-group-item">
+                            <strong>{{ catch.weight_kg }}kg of {{ catch.fish_type }}</strong>
+                            <small class="text-muted d-block">Caught: {{ catch.caught_on|date:"Y-m-d" }}</small>
+                            
+                            {% if catch.is_available_for_auction %}
+                                <span class="badge bg-success">Available for auction</span>
+                            {% elif catch.auction %}
+                                <span class="badge bg-info">Listed in auction ({{ catch.auction.get_status_display }})</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Processing</span>
+                            {% endif %}
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">You have not added any catches yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}
